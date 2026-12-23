@@ -1,10 +1,14 @@
 # PrBoom for Qualcomm BREW-enabled phones
 
+[![Doom running on a ZTE C70](./images/C70.png)]
+
+[![Doom running on a Samsung Convoy SCH-U640](./images/U640)]
+
 This is a port of the PrBoom engine specifically for feature phones that support Qualcomm's [BREW runtime](https://lpcwiki.miraheze.org/wiki/Qualcomm_BREW). It is based off of TripleOxygen's port of PrBoom to the Zeebo, except with software rendering and "functional" MIDI + SFX playback (*largely* dependent on the phone).
 
 This project also makes use of usernameak's [BREW CMake toolchain](https://github.com/usernameak/brew-cmake-toolchain/), which itself requires libraries from the Brew MP SDK. (if you installed the unofficial installer that works on Windows 8+, the necessary `platform_sdk_root` files should be in `C:\Program Files\Qualcomm\Brew MP SDK\Platforms\1.0.4.601 Pro\platform`)
 
-This tree builds two different ways, for the Zeebo with OpenGL ES rendering, and software rendering for any other BREW handset:
+This tree builds two different ways, one for the Zeebo with OpenGL ES rendering, and software rendering for any other BREW handset:
 
 - **Zeebo**: use `src/Makefile` and compile with `-DZEEBO_GLES`.
 - **Handsets**: uses `CMakeLists.txt` with the aforementioned brew-cmake-toolchain.
@@ -13,7 +17,7 @@ This tree builds two different ways, for the Zeebo with OpenGL ES rendering, and
 
     cmake -S . -B build \
       -DCMAKE_TOOLCHAIN_FILE=/path/to/brew-cmake-toolchain/brew.cmake \
-      -DUSE_SYSTEM_TOOLCHAIN=ON
+      -DUSE_SYSTEM_TOOLCHAIN=ON -DBREW_SFX=ON -DBREW_SFX_CHANNELS=16
     cmake --build build
 
 ### Options
@@ -77,3 +81,20 @@ I personally recommend trying the debug build first to know how much BREW heap i
 ## sound.cfg
 
 Some phones, (especially LG models) do not like playing MIDI music and PCM sound effects at the same time. Either the music will restart, the sounds will cut out, or the phone will just full-on lock up as soon as a sound effect tries to play. To remedy this, you can place a `sound.cfg` file in the same folder as the .MOD to either disable music, sounds, or change if sounds get shared with the music.
+
+## Compatibility
+
+This is not a comprehensive list, but should give an idea on phones this BREW app should run on.
+
+|Model|BREW heap|Notes|
+|---|---|---|
+|Casio Gz'One Ravine|80.7 MB|Works without any issues.|
+|Casio Gz'One Ravine 2|100.6 MB|Works without any issues, doesn't seem to drop a single frame.|
+|LG VX5400|5.24 MB|Needs either music or SFX disabled with `sound.cfg`. Technically "runs" but later levels are almost unplayable.|
+|LG VX5500|10.48 MB|Needs either music or SFX disabled with `sound.cfg`. Works fine otherwise.|
+|LG VX8550 "Chocolate Spin"|13.6 MB|Needs either music or SFX disabled with `sound.cfg`. Works fine otherwise.|
+|Samsung SCH-U350|? MB|Runs fine, but the keypad only lets you press one button at a time, which greatly reduces playability.|
+|Samsung SCH-U640|52.4 MB|BOTH music and SFX must be disabled with `sound.cfg`, or the whole phone freezes on the title screen. Plays fine otherwise.|
+|Sanyo W64SA|70 MB|Works without any issues with debug logging disabled. Frame hitches with debug builds each time doom.log is written to.
+|ZTE C70|12.5 MB|Works without issue.|
+|ZTE E520|12 MB|Works without issue.|
