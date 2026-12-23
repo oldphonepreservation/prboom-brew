@@ -2,7 +2,7 @@
 
 [![Doom running on a ZTE C70](./images/C70.png)]
 
-[![Doom running on a Samsung Convoy SCH-U640](./images/U640)]
+[![Doom running on a Samsung Convoy SCH-U640](./images/U640.png)]
 
 This is a port of the PrBoom engine specifically for feature phones that support Qualcomm's [BREW runtime](https://lpcwiki.miraheze.org/wiki/Qualcomm_BREW). It is based off of TripleOxygen's port of PrBoom to the Zeebo, except with software rendering and "functional" MIDI + SFX playback (*largely* dependent on the phone).
 
