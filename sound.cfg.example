@@ -1,0 +1,22 @@
+# Copy this file to the phone as sound.cfg, next to the MOD and prboom.wad.
+# Without it everything is enabled, sharing is on and effects use 8 bit samples.
+# It exists for phones that struggle with sound effects (e.g., freezing or
+# sounds that cut out).
+# Change ONE thing at a time, then delete sfx.off or sfx.try if the game created it.
+#
+#   music      = on | off    MIDI music
+#   sfx        = on | off    sound effects
+#   musicshare = on | off    ask the phone to share its audio channel with
+#   sfxshare   = on | off      other players (IMEDIA_EnableChannelShare)
+#   bits       = 8 | 16      sample size of the sound effects
+#   players    = 1..16       most sound effects played at the same time.
+#                            Without it the build's default is used.
+#                            Use 1 on a phone that has a single audio voice
+#                            (new sounds then wait for the last to finish),
+#                            or a lower number if the phone refuses players.
+#
+# Example config for a phone that freezes at the first sound effect:
+#   sfxshare = off
+#   bits = 16
+#   music = off
+#

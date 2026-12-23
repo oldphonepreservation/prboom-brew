@@ -1,0 +1,52 @@
+# To use a custom keymap, copy this file to the phone next to the MOD and prboom.wad and
+# name it keys.cfg. Without it the built-in layout is used.
+#
+# One action per line:   action = key key key ...
+#  * An action you list uses ONLY the keys you give. Actions you leave out
+#    keep their defaults. "none" frees an action of all keys.
+#  * A key can only do one thing. Giving a key to an action takes it away
+#    from whatever else had it.
+#  * Up to 6 keys per action. Names are not case sensitive.
+#
+# Actions:
+#   forward back left right    move and turn
+#   fire strafe run use        shoot / hold to sidestep / hold to run / open doors
+#   weapon                     next weapon
+#   map                        automap (also answers "y" in menus)
+#   menu                       open the menu / go back
+#
+# Keys:
+#   0 1 2 3 4 5 6 7 8 9   star   pound
+#   up down left right select (or ok)   soft1 soft2   clr   end   send
+#   code:NNN   any other key (letters, space, ...) by its numeric code,
+#              decimal or 0x hex
+#
+# The arrow keys mean the direction on the screen's picture, so they keep
+# working when the picture is rotated.
+#
+# A key that nothing is bound to is written to doom.log ("keys: unbound key
+# code 0x... (N)") - build with BREW_DEBUG_LOG, press the key, then bind it
+# as code:N.
+
+# ---- built-in layout ----
+forward = up 2
+back    = down 8
+left    = left 4
+right   = right 6
+fire    = select 5
+strafe  = 1
+weapon  = 3
+use     = star
+run     = 0
+map     = pound
+menu    = soft1 soft2 clr
+
+# example: keep the d-pad for moving and move the other buttons off
+# the number keys
+#
+# fire   = select
+# run    = send
+# strafe = code:90
+# use    = code:69
+# weapon = code:87
+# map    = code:77
