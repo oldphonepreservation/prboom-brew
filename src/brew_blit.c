@@ -85,6 +85,98 @@ static void ClearDIB(void)
     MEMSET(s_dib->pBmp + y * s_dib->nPitch, 0, s_dib->cx * (s_dib->nDepth / 8));
 }
 
+/* video.cfg (optional, next to the MOD): "rotate = ccw | cw | off".
+ * On a portrait screen the picture is normally turned 90 degrees (the
+ * phone is held sideways). "off" keeps the phone upright instead: a
+ * smaller picture, but the d-pad and keypad keep their usual meaning.
+ * Without the file, or with another word, the build's default is used. */
+#define VIDEO_CFG "fs:/~/video.cfg"
+
+static int Video_Low(int c) { return (c >= 'A' && c <= 'Z') ? c + 32 : c; }
+static boolean Video_Eq(const char *a, const char *b)
+{
+  while (*a && *b)
+    if (Video_Low(*a++) != Video_Low(*b++))
+      return FALSE;
+  return *a == *b;
+}
+
+static void Video_Warn(const char *what, const char *val)
+{
+  char m[96];
+  snprintf(m, sizeof m, "%s '%.30s'", what, val);
+  BREW_LogMessage(1, m); /* always logged, release builds too */
+}
+
+/* returns -1 (no choice), 0 (portrait, no rotation), BREW_ROT_CCW or BREW_ROT_CW */
+static int Video_LoadConfig(void)
+{
+  static char buf[1024];
+  IFile *f;
+  int n, result = -1;
+  char *p, *eol;
+
+  if (IFILEMGR_Test(pApp->m_pIFileMgr, VIDEO_CFG) != SUCCESS)
+  {
+    BREW_printf("video: no video.cfg, using the build's rotation");
+    return -1;
+  }
+  f = IFILEMGR_OpenFile(pApp->m_pIFileMgr, VIDEO_CFG, _OFM_READ);
+  if (!f)
+  {
+    BREW_printf("video: video.cfg found but could not be opened");
+    return -1;
+  }
+  n = (int)IFILE_Read(f, buf, sizeof buf - 1);
+  IFILE_Release(f);
+  if (n <= 0)
+    return -1;
+  buf[n] = '\0';
+  for (p = buf; *p; p = eol)
+  {
+    char *k = p, *v, *e;
+    eol = p;
+    while (*eol && *eol != '\n' && *eol != '\r') eol++;
+    if (*eol)
+      *eol++ = '\0';
+    while (*k == ' ' || *k == '\t') k++;
+    if (!*k || *k == '#')
+      continue;
+    for (v = k; *v && *v != '='; v++) ;
+    if (!*v)
+      continue;
+    *v++ = '\0';
+    for (e = k + STRLEN(k); e > k && (e[-1] == ' ' || e[-1] == '\t'); e--) ;
+    *e = '\0';
+    while (*v == ' ' || *v == '\t') v++;
+    for (e = v + STRLEN(v); e > v && (e[-1] == ' ' || e[-1] == '\t'); e--) ;
+    *e = '\0';
+    if (!Video_Eq(k, "rotate"))
+    {
+      Video_Warn("video.cfg: unknown setting", k);
+      continue;
+    }
+    if (Video_Eq(v, "ccw"))
+      result = BREW_ROT_CCW;
+    else if (Video_Eq(v, "cw"))
+      result = BREW_ROT_CW;
+    else if (Video_Eq(v, "off") || Video_Eq(v, "no") || Video_Eq(v, "none") ||
+             Video_Eq(v, "portrait") || Video_Eq(v, "0"))
+      result = 0;
+    else
+    {
+      Video_Warn("video.cfg: rotate needs ccw, cw or off, got", v);
+      continue;
+    }
+    {
+      char m[64];
+      snprintf(m, sizeof m, "video.cfg: rotate = %.20s", v);
+      BREW_LogMessage(1, m);
+    }
+  }
+  return result;
+}
+
 boolean BREW_VideoInit(void)
 {
   IDisplay *disp = pApp->a.m_pIDisplay;
@@ -102,6 +194,12 @@ boolean BREW_VideoInit(void)
 #else
   s_rotate = (s_physh > s_physw) ? BREW_ROT_CCW : 0;
 #endif
+  if (s_physh > s_physw)
+  {
+    int want = Video_LoadConfig();
+    if (want >= 0)
+      s_rotate = want;
+  }
 #endif
 
   /* Fast path: write straight into the device bitmap if it is a DIB with
@@ -139,7 +237,8 @@ boolean BREW_VideoInit(void)
             s_physw, s_physh, s_dib->nDepth, s_dib->nColorScheme,
             s_dib->nPitch, s_offscreen ? "offscreen" : "direct",
             s_rotate == BREW_ROT_CCW ? " rotated ccw" :
-            s_rotate == BREW_ROT_CW ? " rotated cw" : "");
+            s_rotate == BREW_ROT_CW ? " rotated cw" :
+            s_physh > s_physw ? " portrait (not rotated)" : "");
 
   IDISPLAY_ClearScreen(disp);
   ClearDIB();

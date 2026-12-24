@@ -1,0 +1,14 @@
+# Copy this file to the phone as video.cfg, next to the MOD and doom.wad.
+#   rotate = ccw     turn the picture sideways, top of the picture on the
+#                    phone's left edge (hold the phone with the keypad on
+#                    your left)
+#   rotate = cw      top of the picture on the phone's right edge
+#   rotate = off     portrait, keeping the phone upright. 
+#					 The picture is smaller, but the d-pad and the keypad line up as one would expect.
+#                    Especially useful if you don't like the sideways key layout on flip/bar phones.
+#
+# Without this file, or with any other word, the way the game was built is
+# used (ccw by default). With rotate = ccw or cw, the d-pad turns with the
+# picture, but the number keys do not.
+
+# rotate = off
